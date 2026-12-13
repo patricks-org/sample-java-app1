@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: sample-java-app1
+
+server:
+  port: 8080
+  shutdown: graceful          # finish in-flight requests on SIGTERM (k8s pod termination)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info   # nothing else over HTTP
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/{liveness,readiness}, also outside k8s
+  info:
+    java:
+      enabled: true             # report the runtime JDK at /actuator/info

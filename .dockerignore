@@ -1,0 +1,10 @@
+# Build context is source only; the image builds its own jar.
+target/
+.git/
+.github/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Dockerfile
+.dockerignore
