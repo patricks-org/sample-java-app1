@@ -3,11 +3,13 @@
 # Multi-stage build: compile + test in a JDK stage, ship only a JRE-level distroless runtime.
 # Every base is pinned by multi-arch index digest; the tag is a comment for humans/Renovate.
 # Build JDK and runtime JDK are the same build: Temurin 21.0.13.1+2 (matches mise.toml).
+# Multi-arch without emulation: the build stage always runs on the builder's native platform
+# (bytecode is platform-neutral); the runtime stage has no RUN, so arm64/amd64 just COPY.
 
 ############################
 # build: compile, run tests, split the Boot jar into layers
 ############################
-FROM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1 AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:21.0.13.1_2-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1 AS build
 
 # Maven comes in as a checksum-verified tarball rather than via ./mvnw: mvnw silently swaps
 # the pinned .zip for .tar.gz when `unzip` is absent (as in this image), so its single
@@ -24,15 +26,18 @@ COPY .mvn/wrapper/maven-wrapper.properties .mvn/wrapper/
 RUN grep -q "apache-maven-${MAVEN_VERSION}-bin" .mvn/wrapper/maven-wrapper.properties \
  || { echo "MAVEN_VERSION ${MAVEN_VERSION} != .mvn/wrapper/maven-wrapper.properties" >&2; exit 1; }
 
-# pom first: dependency resolution is cached until it changes.
+# pom first: dependency resolution is cached until it changes. Dependencies land in a real
+# image layer, not a BuildKit cache mount: CI layer caches (cache-to type=gha) export layers but
+# never cache mounts, so a mount would start empty on every fresh runner.
 COPY pom.xml ./
-RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -ntp dependency:resolve dependency:resolve-plugins
+RUN mvn -B -ntp dependency:resolve dependency:resolve-plugins
 
 COPY src/ src/
-# Tests run here: a red test fails the image build, so no image exists for untested code.
-RUN --mount=type=cache,target=/root/.m2 \
-    mvn -B -ntp verify \
+# Tests run here by default: a red test fails the image build, so a plain `docker build`
+# never yields an image for untested code. The golden path runs the tests in its own job
+# (reports, fast feedback) and gates this build on it, so CI passes SKIP_TESTS=true.
+ARG SKIP_TESTS=false
+RUN mvn -B -ntp verify -DskipTests="${SKIP_TESTS}" \
  && java -Djarmode=tools -jar target/app.jar extract --layers --destination /layers
 
 ############################
