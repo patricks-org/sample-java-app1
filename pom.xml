@@ -11,55 +11,42 @@
     <relativePath/>
   </parent>
 
+  <!-- Aggregator and parent for the modules. Shared settings live here; the runnable jar
+       comes only from app/ (the Dockerfile sets PLATFORM_MODULE=app). -->
   <groupId>io.github.patricksorg</groupId>
   <artifactId>sample-java-app1</artifactId>
   <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
   <name>sample-java-app1</name>
   <description>Consumer app for the pipeline-lab golden path</description>
+
+  <modules>
+    <module>greeting</module>
+    <module>app</module>
+  </modules>
 
   <properties>
     <java.version>21</java.version>
     <!-- Fixed timestamp so the jar is byte-for-byte reproducible (no build-time mtimes).
-         Bump it on release; it is not a "build date". -->
+         Bump it on release; it is not a "build date". Inherited by every module. -->
     <project.build.outputTimestamp>2026-12-12T00:00:00Z</project.build.outputTimestamp>
   </properties>
 
-  <dependencies>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-webmvc</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-actuator</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-webmvc-test</artifactId>
-      <scope>test</scope>
-    </dependency>
-  </dependencies>
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.github.patricksorg</groupId>
+        <artifactId>sample-java-app1-greeting</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <build>
-    <finalName>app</finalName>
     <plugins>
       <plugin>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-maven-plugin</artifactId>
-        <executions>
-          <execution>
-            <!-- Writes META-INF/build-info.properties; surfaced at /actuator/info. -->
-            <goals><goal>build-info</goal></goals>
-            <configuration>
-              <!-- Omit the build time so build-info doesn't break reproducibility. -->
-              <time>off</time>
-            </configuration>
-          </execution>
-        </executions>
-      </plugin>
-      <plugin>
-        <!-- Formatting is checked by the golden path's lint job (`spotless:check`).
+        <!-- Formatting is checked by the golden path's lint job (`spotless:check`), which
+             runs at the root and so covers every module (each inherits this config).
              Not bound to a lifecycle phase: fix locally with `./mvnw spotless:apply`. -->
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>

@@ -1,5 +1,6 @@
 package io.github.patricksorg.sampleapp1;
 
+import io.github.patricksorg.greeting.Greeter;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -9,8 +10,10 @@ class GreetingController {
 
   record Greeting(String message) {}
 
+  private final Greeter greeter = new Greeter();
+
   @GetMapping("/greeting")
-  Greeting greeting(@RequestParam(defaultValue = "world") String name) {
-    return new Greeting("Hello, " + name + "!");
+  Greeting greeting(@RequestParam(defaultValue = Greeter.DEFAULT_NAME) String name) {
+    return new Greeting(greeter.greet(name));
   }
 }
