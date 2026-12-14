@@ -1,3 +1,4 @@
+// Demo: a greeting-only change; its dependents (app) must be retested too.
 package io.github.patricksorg.greeting;
 
 /** Formats the service's greeting. Plain Java, so it is testable without Spring. */
