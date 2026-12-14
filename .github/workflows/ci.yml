@@ -12,7 +12,7 @@ permissions:
   attestations: write   # SBOM + build provenance attestations
 jobs:
   golden-path:
-    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@v2.2   # TEMPORARY - testing; back to @v2 before merge
+    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@v2
   gitops:   # main only: deploy the new digest to dev
     needs: golden-path
     uses: patricks-org/platform-pipelines/.github/workflows/gitops-bump.yml@v2
