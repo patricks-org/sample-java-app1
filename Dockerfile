@@ -5,7 +5,7 @@
 # root-owned /app, exec ENTRYPOINT, JVM defaults). Both are pinned by multi-arch index digest.
 
 # Compile once on the build host's architecture; bytecode is platform-neutral.
-FROM --platform=$BUILDPLATFORM ghcr.io/patricks-org/java-builder:21@sha256:5d1fbaf907b05d595f1991a3338cf6803ef13807efebd654393e37effa37628f AS build
+FROM --platform=$BUILDPLATFORM ghcr.io/patricks-org/java-builder:21@sha256:c594c863dd56d2e62045766a5a4176d9e0be70b54f5d3324ceb11f74730e3075 AS build
 WORKDIR /src
 # Every pom.xml (root aggregator + one per module), no sources: the dependency layer stays
 # cached until a pom changes. Add a COPY line here when a module is added.
@@ -23,7 +23,7 @@ ENV PLATFORM_MODULE=app
 ARG SKIP_TESTS=false
 RUN platform-build
 
-FROM ghcr.io/patricks-org/java-runtime:21@sha256:27ba10042edb1e1504a2aa0030f691a62203ce2f201786146be8da752e5c8e91
+FROM ghcr.io/patricks-org/java-runtime:21@sha256:0bab70d9eaa649a24c36f04a538aac036e7391f125771a329acc85dd30830d64
 WORKDIR /app
 # Least-volatile layer first, so a code change re-pushes only the last, small layer.
 COPY --from=build /layers/dependencies/ ./
