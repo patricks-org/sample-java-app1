@@ -7,11 +7,19 @@
 # Compile once on the build host's architecture; bytecode is platform-neutral.
 FROM --platform=$BUILDPLATFORM ghcr.io/patricks-org/java-builder:21@sha256:5d1fbaf907b05d595f1991a3338cf6803ef13807efebd654393e37effa37628f AS build
 WORKDIR /src
+# Every pom.xml (root aggregator + one per module), no sources: the dependency layer stays
+# cached until a pom changes. Add a COPY line here when a module is added.
 COPY mvnw pom.xml ./
 COPY .mvn/ .mvn/
+COPY greeting/pom.xml greeting/
+COPY app/pom.xml app/
 RUN platform-deps
-COPY src/ src/
-# Tests run here unless SKIP_TESTS=true (the golden path ran them in its own job already).
+COPY greeting/src/ greeting/src/
+COPY app/src/ app/src/
+# app/ builds the Spring Boot jar; platform-build runs `mvn -pl app -am verify`, so the modules
+# it depends on are built (and tested) too. Tests run unless SKIP_TESTS=true (the golden path
+# ran them in its own job already).
+ENV PLATFORM_MODULE=app
 ARG SKIP_TESTS=false
 RUN platform-build
 
