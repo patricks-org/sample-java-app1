@@ -2,11 +2,14 @@
 name: ci
 on:
   pull_request:
+  merge_group:
   push:
     branches: [main]
 permissions:
   contents: read
   packages: write
+  id-token: write       # keyless signing (Sigstore) inside the golden path
+  attestations: write   # SBOM + build provenance attestations
 jobs:
   golden-path:
-    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@v1
+    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@v2-supply-chain
