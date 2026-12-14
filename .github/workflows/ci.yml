@@ -1,0 +1,12 @@
+# The whole pipeline is the platform's golden path; this file only declares that we use it.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  packages: write
+jobs:
+  golden-path:
+    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@v1

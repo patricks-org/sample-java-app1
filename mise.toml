@@ -1,0 +1,8 @@
+# Toolchain for this service, pinned. CI installs exactly this via jdx/mise-action (golden path),
+# so the CI JDK equals the laptop JDK and the Dockerfile's build/runtime JDK (Temurin 21.0.13.1+2).
+# Bump all three together.
+[tools]
+java = "temurin-21.0.13.1+2.0.LTS"
+
+[settings]
+lockfile = true   # mise.lock: per-platform URLs + checksums; commit it
