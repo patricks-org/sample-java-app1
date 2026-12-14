@@ -21,6 +21,7 @@
   <description>Consumer app for the pipeline-lab golden path</description>
 
   <modules>
+    <module>greeting</module>
     <module>app</module>
   </modules>
 
@@ -30,6 +31,16 @@
          Bump it on release; it is not a "build date". Inherited by every module. -->
     <project.build.outputTimestamp>2026-12-12T00:00:00Z</project.build.outputTimestamp>
   </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.github.patricksorg</groupId>
+        <artifactId>sample-java-app1-greeting</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
   <build>
     <plugins>
