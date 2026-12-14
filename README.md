@@ -22,4 +22,9 @@ The image is built on the platform base images `java-builder` and `java-runtime`
 
 ## CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) calls the platform golden path [`java-service.yml@v1`](https://github.com/patricks-org/platform-pipelines). The CI JDK comes from `mise.toml` + `mise.lock`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) calls the platform golden path [`java-service.yml@v2`](https://github.com/patricks-org/platform-pipelines). The CI JDK comes from `mise.toml` + `mise.lock`.
+
+- The only required check is `golden-path / gate`, and `main` merges through the merge queue. Docs-only PRs skip lint, test and the image.
+- Every pushed image is signed (cosign keyless) and carries SLSA provenance and an SBOM attestation, signed by the platform workflow's identity.
+- Merging to `main` deploys to `dev` through [`gitops`](https://github.com/patricks-org/gitops). Stage and prod are promoted there by PR.
+- Label a PR `preview` to get it deployed to `preview-pr-<n>` on the lab cluster; the namespace goes away when the PR closes.
