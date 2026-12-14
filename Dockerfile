@@ -5,7 +5,7 @@
 # root-owned /app, exec ENTRYPOINT, JVM defaults). Both are pinned by multi-arch index digest.
 
 # Compile once on the build host's architecture; bytecode is platform-neutral.
-FROM --platform=$BUILDPLATFORM ghcr.io/patricks-org/java-builder:21@sha256:d4f399cfd59742ea759ab9db0b532438203b65981751bb997a8df56315bf02e3 AS build
+FROM --platform=$BUILDPLATFORM ghcr.io/patricks-org/java-builder:21@sha256:5d1fbaf907b05d595f1991a3338cf6803ef13807efebd654393e37effa37628f AS build
 WORKDIR /src
 COPY mvnw pom.xml ./
 COPY .mvn/ .mvn/
@@ -15,7 +15,7 @@ COPY src/ src/
 ARG SKIP_TESTS=false
 RUN platform-build
 
-FROM ghcr.io/patricks-org/java-runtime:21@sha256:7bd336b57bb07677c82d59322adf890d11bf3c540796f88449ac7863085396ac
+FROM ghcr.io/patricks-org/java-runtime:21@sha256:27ba10042edb1e1504a2aa0030f691a62203ce2f201786146be8da752e5c8e91
 WORKDIR /app
 # Least-volatile layer first, so a code change re-pushes only the last, small layer.
 COPY --from=build /layers/dependencies/ ./
