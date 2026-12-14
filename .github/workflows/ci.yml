@@ -9,4 +9,5 @@ permissions:
   packages: write
 jobs:
   golden-path:
-    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@v1
+    # TEMPORARY: @main until platform-pipelines tags v1.0.0 / v1 (rollout step 5).
+    uses: patricks-org/platform-pipelines/.github/workflows/java-service.yml@main
