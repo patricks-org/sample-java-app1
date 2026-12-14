@@ -12,6 +12,7 @@ class GreetingController {
 
   private final Greeter greeter = new Greeter();
 
+  // GET /greeting?name=... (defaults to "world"), text from the greeting module.
   @GetMapping("/greeting")
   Greeting greeting(@RequestParam(defaultValue = Greeter.DEFAULT_NAME) String name) {
     return new Greeting(greeter.greet(name));
