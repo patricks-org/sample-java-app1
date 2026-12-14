@@ -18,7 +18,7 @@ docker build -t sample-java-app1:dev .     # tests run inside the image build to
 docker run --rm -p 8080:8080 sample-java-app1:dev
 ```
 
-The image is multi-stage. Every base image is pinned by digest. The runtime is distroless (no shell) and runs as UID 65532. Rationale is in pipeline-lab ADRs 0003 and 0004.
+The image is built on the platform base images `java-builder` and `java-runtime` from [`platform-images`](https://github.com/patricks-org/platform-images), both pinned by digest. The builder supplies the JDK and the `platform-deps` / `platform-build` helpers. The runtime is distroless (no shell), runs as UID 65532 and keeps `/app` root-owned. Rationale is in pipeline-lab ADRs 0003, 0004, 0007 and 0008.
 
 ## CI
 
