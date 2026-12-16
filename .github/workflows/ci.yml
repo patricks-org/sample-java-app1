@@ -19,4 +19,7 @@ jobs:
     with:
       image-ref: ${{ needs.golden-path.outputs.image-ref }}
       client-id: ${{ vars.GITOPS_APP_CLIENT_ID }}
-      # The App key is the secret of the main-only `gitops-bump` environment (ADR 0020).
+    secrets:
+      # Exists only in the main-only `gitops-bump` environment (ADR 0020): empty here and on any
+      # branch; the bump job, inside that environment, gets the value.
+      GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
